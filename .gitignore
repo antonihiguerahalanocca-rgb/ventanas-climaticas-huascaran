@@ -1,0 +1,8 @@
+venv_alumno/
+data/
+outputs/
+entregas/
+notebooks/data
+notebooks/figuras_eda/
+__pycache__/
+*.pt
