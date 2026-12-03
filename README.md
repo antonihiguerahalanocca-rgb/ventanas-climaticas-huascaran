@@ -1,81 +1,121 @@
-# Ventanas climáticas seguras de ascenso en el nevado Huascarán (LSTM y GRU)
+# 🏔️ Ventanas climáticas seguras para escalar el nevado Huascarán
 
-**Autor:** Brayan Antoni Higuera Halanocca. Seminario de Investigación II, UNSAAC.
+**Tesis:** *Modelo basado en LSTM y GRU para la determinación de ventanas climáticas seguras de ascenso en el nevado Huascarán*
 
-## ¿Qué hace el modelo?
-Predice el clima del **día siguiente** en la cumbre del Huascarán (6768 m) a partir de los **14 días anteriores**. A partir de esa predicción, decide si el día es **favorable** para el ascenso: precipitación menor que 1 mm, viento bajo el percentil 90 del mes y temperatura mínima sobre el percentil 10 del mes.
+**Autor:** Brayan Antoni Higuera Halanocca. Escuela Profesional de Ingeniería Informática y de Sistemas, UNSAAC.
 
-- **Datos:** NASA POWER (reanálisis MERRA-2), 16 436 días entre 1981 y 2025, con 6 variables: temperatura media y mínima, viento, precipitación, presión y humedad relativa.
-- **Modelos:** dos redes recurrentes, **LSTM** y **GRU**, con dos salidas cada una:
-  - regresión de los valores del día siguiente;
-  - clasificación del día como favorable o desfavorable.
-- **Referencias de comparación:**
-  - persistencia (mañana igual que hoy);
-  - climatología (el promedio histórico de ese día);
-  - **Chronos** (`amazon/chronos-t5-small`), un modelo preentrenado usado sin ajuste (*zero-shot*).
-- **Evaluación:** partición cronológica 80/10/10 y estandarización Z-score ajustada solo con el entrenamiento. Se reportan:
-  - RMSE y MAE de cada variable;
-  - precisión, exhaustividad y F1 de los días favorables.
+> **Estado del proyecto:** en desarrollo.
+> - La rama **`develop`** tiene los avances más recientes.
+> - La rama **`main`** guarda la última versión entregada.
 
-## Estructura del repositorio
-| Ruta | Contenido |
+---
+
+## 🤔 ¿De qué trata? (explicado fácil)
+El **Huascarán** es la montaña más alta del Perú (6768 m). Subirla es peligroso si hay **mucho viento, mucho frío o tormenta**.
+
+Este proyecto le enseña a una computadora a **predecir si mañana será un buen día para subir**, mirando cómo estuvo el clima los **14 días anteriores**.
+
+- Un día es **bueno (favorable)** cuando:
+  - casi no llueve (menos de 1 mm);
+  - el viento no está entre los más fuertes de ese mes;
+  - no hace un frío extremo.
+- Varios días buenos seguidos forman una **ventana climática**: el momento seguro para intentar la cumbre.
+
+## 🧠 ¿Cómo lo hace?
+Usa dos tipos de **inteligencia artificial que tienen memoria**, porque el clima de hoy depende de lo que pasó los días anteriores:
+- **LSTM** (memoria a largo y corto plazo)
+- **GRU** (unidad recurrente con compuertas)
+
+Para saber si de verdad funcionan, se comparan con formas más simples de predecir:
+
+| Modelo de comparación | Qué hace |
 |---|---|
-| `1_setup_data.py` | Descarga del dataset crudo, limpieza y corrección por altitud |
-| `2_train.py` | Entrenamiento de LSTM y GRU y comparación con las referencias |
-| `notebooks/exploracion_datos.ipynb` | Limpieza y análisis exploratorio: calidad, atípicos, normalidad, Kruskal-Wallis, Spearman, VIF y selección de variables |
-| `contraste_senamhi/` | Contraste de NASA POWER con la estación Recuay del SENAMHI (1981-2013) |
-| `requirements.txt` | Dependencias exactas de los scripts |
+| **Persistencia** | Dice que mañana será igual que hoy |
+| **Climatología** | Dice que mañana será como el promedio histórico de esa fecha |
+| **Chronos** | Una inteligencia artificial de Amazon ya entrenada con millones de datos de otros temas |
 
-## Ejecución (Ubuntu 24.04, Python 3.12)
+## 📊 ¿De dónde salen los datos?
+- **NASA POWER:** clima de **cada día desde 1981 hasta 2025** (16 436 días) en la cumbre del Huascarán. Tiene 6 datos por día: temperatura media y mínima, viento, lluvia, presión y humedad.
+- La NASA da la temperatura a unos 3844 m de altura, así que se **corrige a 6768 m** (unos **19 °C menos**), porque mientras más subes, más frío hace.
+- Para **comprobar** que los datos de la NASA son confiables, se compararon con una estación real del **SENAMHI** en Recuay (Áncash).
+
+## ✅ Resultado principal
+Las redes **LSTM y GRU aciertan mejor** que todos los modelos de comparación:
+
+| Modelo | Acierto de días buenos (F1, de 0 a 1) |
+|---|---|
+| **LSTM** | **0.83** |
+| **GRU** | **0.83** |
+| Chronos | 0.81 |
+| Persistencia | 0.80 |
+| Climatología | 0.62 |
+
+---
+
+## 💻 ¿Cómo lo ejecuto yo mismo? (paso a paso)
+Probado en **Ubuntu 24.04** con **Python 3.12**. Copia y pega cada línea en la terminal.
+
+**1. Descarga el proyecto**
+```bash
+git clone https://github.com/antonihiguerahalanocca-rgb/ventanas-climaticas-huascaran.git
+cd ventanas-climaticas-huascaran
+```
+
+**2. Crea un entorno y instala lo necesario** (solo la primera vez; tarda de 5 a 10 minutos)
 ```bash
 python3 -m venv venv_alumno
 source venv_alumno/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
-python3 1_setup_data.py      # descarga el dataset crudo, lo limpia y lo guarda en ./data/
-python3 2_train.py           # entrena y evalúa; guarda los resultados en ./outputs/
 ```
-Opción rápida sin Chronos: `python3 2_train.py --sin-chronos`.
 
-Análisis exploratorio (después de `1_setup_data.py`):
+**3. Descarga y limpia los datos** (unos 5 segundos)
 ```bash
-pip install jupyter seaborn scipy statsmodels
-jupyter notebook notebooks/exploracion_datos.ipynb
+python3 1_setup_data.py
 ```
 
-Contraste con la estación del SENAMHI (3428 m es la altitud de la estación):
+**4. Entrena y compara los modelos** (unos 1.5 minutos con GPU y unos 6 minutos sin GPU)
 ```bash
-python3 contraste_senamhi/contraste.py contraste_senamhi/recuay_senamhi.csv contraste_senamhi 3428
+python3 2_train.py
 ```
 
-## Qué genera
-| Carpeta | Archivo | Contenido |
-|---|---|---|
-| `./data/` | `huascaran_power_crudo.csv` | Dataset crudo, tal como lo entrega la fuente |
-| `./data/` | `huascaran_limpio.csv` | Dataset limpio, con la temperatura corregida a la altitud de la cumbre |
-| `./data/` | `reporte_limpieza.txt` | Trazabilidad de la limpieza, valores atípicos y estadística descriptiva |
-| `./outputs/` | `metricas.csv`, `resumen.txt` | Métricas de todos los modelos, tiempos y memoria usada |
-| `./outputs/` | `modelo_lstm.pt`, `modelo_gru.pt` | Pesos de los modelos entrenados |
-| `./outputs/` | `curvas_aprendizaje.png`, `viento_real_vs_predicho.png` | Figuras |
+**O hazlo todo de una, paso a paso** (ideal para una demostración):
+```bash
+bash simulacion.sh
+```
 
-## Límite de recursos
-`2_train.py` fija como máximo:
-- **4 GB de VRAM**, por debajo de los 5 GB de la Quadro P2000;
-- **8 GB de RAM**: se vigila tras cada época y el entrenamiento se detiene si se supera;
-- **8 hilos de CPU**.
+**¿Qué aparece al terminar?**
+- `data/`: los datos crudos, los datos limpios y el reporte de limpieza.
+- `outputs/`: la tabla de resultados (`resumen.txt`), los modelos entrenados y los gráficos.
 
-Si la GPU no es compatible, el script usa la CPU automáticamente. Todas las rutas son relativas al directorio del proyecto.
+---
 
-## Tiempo estimado de ejecución
-Tiempos medidos en Ubuntu 24.04 (WSL2), con Python 3.12:
+## 📁 ¿Qué hay en cada archivo?
+| Archivo | Para qué sirve |
+|---|---|
+| `1_setup_data.py` | Descarga los datos de la NASA, los revisa (vacíos, repetidos, valores imposibles) y corrige la temperatura por altura |
+| `2_train.py` | Entrena la LSTM y la GRU, las compara con los otros modelos y guarda los resultados |
+| `simulacion.sh` | Ejecuta todo paso a paso, para presentarlo |
+| `notebooks/exploracion_datos.ipynb` | Análisis de los datos con gráficos: cajas, normalidad, mapa de calor, etc. |
+| `contraste_senamhi/` | Comparación entre la NASA y la estación Recuay del SENAMHI |
+| `requirements.txt` | Lista de librerías necesarias, con sus versiones exactas |
 
-| Paso | Con GPU (RTX 5060) | Solo CPU (8 hilos) |
-|---|---|---|
-| `1_setup_data.py` (descarga y limpieza) | unos 5 s | unos 5 s |
-| `2_train.py` (LSTM, GRU, referencias y Chronos) | **unos 1.5 min** | **unos 6 min** |
-| `2_train.py --sin-chronos` | menos de 1 min | unos 1.5 min |
-| Instalación de `requirements.txt` | 5 a 10 min, según la conexión | |
+<details>
+<summary><b>🔧 Detalles técnicos (para revisores)</b></summary>
 
-Uso máximo medido: 2.3 GB de RAM y 1.4 GB de VRAM.
-
-**Nota para la Quadro P2000:** PyTorch con CUDA 13 no ofrece soporte para GPU Pascal. En ese equipo, el script detecta la incompatibilidad y continúa en CPU. En un Xeon W-2123 se estiman **entre 10 y 12 minutos** para el flujo completo. Se requiere conexión a internet para descargar el dataset y el modelo Chronos.
+- **Limpieza:** se revisan nulos y el código `-999`, duplicados, valores imposibles y días faltantes. Resultado: de 16 436 a 16 436 registros, sin pérdidas. Los atípicos se detectan con el rango intercuartílico (IQR) y se conservan, porque son eventos reales.
+- **Exploración:**
+  - prueba de normalidad de Kolmogorov-Smirnov con corrección de Lilliefors: ninguna variable es normal, por eso se usa Spearman;
+  - Kruskal-Wallis por mes;
+  - mapa de calor de Spearman;
+  - factor de inflación de la varianza (VIF) máximo de 4.50.
+- **Preparación:** partición cronológica 80/10/10, estandarización Z-score ajustada solo con el entrenamiento y secuencias de 14 días.
+- **Modelos:** LSTM y GRU (PyTorch), con 32 unidades, dropout de 0.2, optimizador Adam y parada temprana (paciencia de 8). Cada red tiene dos salidas: los valores del día siguiente y la probabilidad de que el día sea favorable.
+- **Métricas:** RMSE y MAE por variable, más precisión, exhaustividad y F1 de los días favorables.
+- **Límite de recursos:** como máximo 4 GB de VRAM, 8 GB de RAM y 8 hilos de CPU. Si la GPU no es compatible, se usa la CPU automáticamente.
+- **Contraste con el SENAMHI:**
+  ```bash
+  pip install jupyter seaborn scipy statsmodels
+  python3 contraste_senamhi/contraste.py contraste_senamhi/recuay_senamhi.csv contraste_senamhi 3428
+  ```
+</details>

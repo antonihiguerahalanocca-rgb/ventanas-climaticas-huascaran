@@ -6,3 +6,6 @@ notebooks/data
 notebooks/figuras_eda/
 __pycache__/
 *.pt
+contraste_senamhi/power_recuay.csv
+contraste_senamhi/metricas.json
+contraste_senamhi/contraste_recuay.png
