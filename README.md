@@ -17,6 +17,15 @@ Predice el clima del **día siguiente** en la cumbre del Huascarán (6768 m) a p
   - RMSE y MAE de cada variable;
   - precisión, exhaustividad y F1 de los días favorables.
 
+## Estructura del repositorio
+| Ruta | Contenido |
+|---|---|
+| `1_setup_data.py` | Descarga del dataset crudo, limpieza y corrección por altitud |
+| `2_train.py` | Entrenamiento de LSTM y GRU y comparación con las referencias |
+| `notebooks/exploracion_datos.ipynb` | Limpieza y análisis exploratorio: calidad, atípicos, normalidad, Kruskal-Wallis, Spearman, VIF y selección de variables |
+| `contraste_senamhi/` | Contraste de NASA POWER con la estación Recuay del SENAMHI (1981-2013) |
+| `requirements.txt` | Dependencias exactas de los scripts |
+
 ## Ejecución (Ubuntu 24.04, Python 3.12)
 ```bash
 python3 -m venv venv_alumno
@@ -27,6 +36,17 @@ python3 1_setup_data.py      # descarga el dataset crudo, lo limpia y lo guarda 
 python3 2_train.py           # entrena y evalúa; guarda los resultados en ./outputs/
 ```
 Opción rápida sin Chronos: `python3 2_train.py --sin-chronos`.
+
+Análisis exploratorio (después de `1_setup_data.py`):
+```bash
+pip install jupyter seaborn scipy statsmodels
+jupyter notebook notebooks/exploracion_datos.ipynb
+```
+
+Contraste con la estación del SENAMHI (3428 m es la altitud de la estación):
+```bash
+python3 contraste_senamhi/contraste.py contraste_senamhi/recuay_senamhi.csv contraste_senamhi 3428
+```
 
 ## Qué genera
 | Carpeta | Archivo | Contenido |
