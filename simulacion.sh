@@ -19,7 +19,8 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null || ec
 pausa
 
 titulo "1. DESCARGA Y LIMPIEZA DEL DATASET (1_setup_data.py)"
-rm -rf data
+# Se conserva el dataset crudo si ya existe (la demo funciona sin internet); se rehace la limpieza
+rm -f data/huascaran_limpio.csv data/reporte_limpieza.txt
 python3 1_setup_data.py
 pausa
 
