@@ -1,4 +1,4 @@
-# 🏔️ Ventanas climáticas seguras para escalar el nevado Huascarán
+# Ventanas climáticas seguras para escalar el nevado Huascarán
 
 **Tesis:** *Modelo basado en LSTM y GRU para la determinación de ventanas climáticas seguras de ascenso en el nevado Huascarán*
 
@@ -10,7 +10,7 @@
 
 ---
 
-## 🤔 ¿De qué trata? (explicado fácil)
+## ¿De qué trata? (explicado fácil)
 El **Huascarán** es la montaña más alta del Perú (6768 m). Subirla es peligroso si hay **mucho viento, mucho frío o tormenta**.
 
 Este proyecto le enseña a una computadora a **predecir si mañana será un buen día para subir**, mirando cómo estuvo el clima los **14 días anteriores**.
@@ -21,7 +21,7 @@ Este proyecto le enseña a una computadora a **predecir si mañana será un buen
   - no hace un frío extremo.
 - Varios días buenos seguidos forman una **ventana climática**: el momento seguro para intentar la cumbre.
 
-## 🧠 ¿Cómo lo hace?
+## ¿Cómo lo hace?
 Usa dos tipos de **inteligencia artificial que tienen memoria**, porque el clima de hoy depende de lo que pasó los días anteriores:
 - **LSTM** (memoria a largo y corto plazo)
 - **GRU** (unidad recurrente con compuertas)
@@ -34,12 +34,12 @@ Para saber si de verdad funcionan, se comparan con formas más simples de predec
 | **Climatología** | Dice que mañana será como el promedio histórico de esa fecha |
 | **Chronos** | Una inteligencia artificial de Amazon ya entrenada con millones de datos de otros temas |
 
-## 📊 ¿De dónde salen los datos?
+## ¿De dónde salen los datos?
 - **NASA POWER:** clima de **cada día desde 1981 hasta 2025** (16 436 días) en la cumbre del Huascarán. Tiene 6 datos por día: temperatura media y mínima, viento, lluvia, presión y humedad.
 - La NASA da la temperatura a unos 3844 m de altura, así que se **corrige a 6768 m** (unos **19 °C menos**), porque mientras más subes, más frío hace.
 - Para **comprobar** que los datos de la NASA son confiables, se compararon con una estación real del **SENAMHI** en Recuay (Áncash).
 
-## ✅ Resultado principal
+## Resultado principal
 Las redes **LSTM y GRU aciertan mejor** que todos los modelos de comparación:
 
 | Modelo | Acierto de días buenos (F1, de 0 a 1) |
@@ -52,7 +52,7 @@ Las redes **LSTM y GRU aciertan mejor** que todos los modelos de comparación:
 
 ---
 
-## 💻 ¿Cómo lo ejecuto yo mismo? (paso a paso)
+## ¿Cómo lo ejecuto yo mismo? (paso a paso)
 Probado en **Ubuntu 24.04** con **Python 3.12**. Copia y pega cada línea en la terminal.
 
 **1. Descarga el proyecto**
@@ -90,7 +90,7 @@ bash simulacion.sh
 
 ---
 
-## 📁 ¿Qué hay en cada archivo?
+## ¿Qué hay en cada archivo?
 | Archivo | Para qué sirve |
 |---|---|
 | `1_setup_data.py` | Descarga los datos de la NASA, los revisa (vacíos, repetidos, valores imposibles) y corrige la temperatura por altura |
