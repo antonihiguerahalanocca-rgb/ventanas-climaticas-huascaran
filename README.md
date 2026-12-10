@@ -95,6 +95,7 @@ bash simulacion.sh
 |---|---|
 | `1_setup_data.py` | Descarga los datos de la NASA, los revisa (vacíos, repetidos, valores imposibles) y corrige la temperatura por altura |
 | `2_train.py` | Entrena la LSTM y la GRU, las compara con los otros modelos y guarda los resultados |
+| `3_validacion.py` | Validación cruzada temporal (5 pliegues) y pruebas estadísticas de Friedman, Wilcoxon y Diebold-Mariano (unos 18 minutos con GPU) |
 | `simulacion.sh` | Ejecuta todo paso a paso, para presentarlo |
 | `notebooks/exploracion_datos.ipynb` | Análisis de los datos con gráficos: cajas, normalidad, mapa de calor, etc. |
 | `contraste_senamhi/` | Comparación entre la NASA y la estación Recuay del SENAMHI |
