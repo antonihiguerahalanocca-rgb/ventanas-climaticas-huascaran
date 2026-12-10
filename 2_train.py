@@ -199,11 +199,13 @@ def metricas(y, yhat, f, fhat):
         e = yhat[:, j] - y[:, j]
         fila[f"RMSE {var}"] = float(np.sqrt(np.mean(e ** 2)))
         fila[f"MAE {var}"] = float(np.mean(np.abs(e)))
+        fila[f"R2 {var}"] = float(1 - np.sum(e ** 2) / np.sum((y[:, j] - y[:, j].mean()) ** 2))
     tp = int(((fhat == 1) & (f == 1)).sum()); fp = int(((fhat == 1) & (f == 0)).sum())
-    fn = int(((fhat == 0) & (f == 1)).sum())
+    fn = int(((fhat == 0) & (f == 1)).sum()); tn = int(((fhat == 0) & (f == 0)).sum())
     p = tp / (tp + fp) if tp + fp else 0.0
     r = tp / (tp + fn) if tp + fn else 0.0
-    fila.update({"Precision": p, "Exhaustividad": r, "F1": 2 * p * r / (p + r) if p + r else 0.0})
+    fila.update({"Exactitud": (tp + tn) / len(f), "Precision": p, "Exhaustividad": r,
+                 "F1": 2 * p * r / (p + r) if p + r else 0.0})
     return fila
 
 
